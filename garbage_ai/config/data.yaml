@@ -1,0 +1,6 @@
+# Template; prepare_dataset.py generates a data.yaml with an absolute local path.
+path: ../datasets/waste
+train: images/train
+val: images/val
+test: images/test
+names: [PLASTIC, PAPER, METAL, GLASS, ORGANIC]

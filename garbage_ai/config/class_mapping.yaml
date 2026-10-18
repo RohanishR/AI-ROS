@@ -1,0 +1,8 @@
+# Only explicitly supported model names are mapped. Generic COCO bottle/cup/vase
+# are deliberately absent: object type does not establish material.
+mapping:
+  plastic: PLASTIC
+  paper: PAPER
+  metal: METAL
+  glass: GLASS
+  organic: ORGANIC

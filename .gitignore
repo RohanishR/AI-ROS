@@ -51,6 +51,8 @@ data/
 raw_data/
 outputs/
 datasets/
+garbage_ai/dataset/
+.pytest_cache/
 
 # Logs and databases
 *.log

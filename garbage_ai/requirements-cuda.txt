@@ -1,0 +1,5 @@
+# Install into the project venv after requirements.txt.
+# Official Windows/Linux CUDA 12.4 wheels; verified with Python 3.13 / RTX 3050.
+--index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0

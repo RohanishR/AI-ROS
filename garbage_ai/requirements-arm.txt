@@ -1,0 +1,2 @@
+# Optional; the AI module does not require serial hardware.
+pyserial>=3.5,<4

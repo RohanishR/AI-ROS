@@ -1,0 +1,9 @@
+# PCA9685 channels 0–4. Channel 5 is intentionally not controlled.
+home: [90, 90, 180, 20, 100]
+clearance: [90, 150, 180, 20, 100]
+bins:
+  METAL: 130
+  PLASTIC: 180
+  GLASS: 0
+  PAPER: null  # proposed 40 degrees; awaiting confirmation
+  ORGANIC: null

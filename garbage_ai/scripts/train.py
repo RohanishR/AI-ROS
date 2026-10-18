@@ -1,45 +1,40 @@
 import argparse
-import yaml
-from ultralytics import YOLO
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.training import train_model
+from src.utils import ROOT, load_config
 
-def train(config_path, data_yaml, epochs, batch_size):
-    """
-    Train YOLOv8 on a custom dataset.
-    """
-    # Load model configuration to know which base model to use
+
+def main():
+    parser = argparse.ArgumentParser(description='Fine-tune pretrained YOLOv8 on validated five-class waste data')
+    parser.add_argument('--config', default=str(ROOT / 'config/config.yaml'))
+    parser.add_argument('--data', required=True)
+    parser.add_argument('--weights')
+    parser.add_argument('--epochs', type=int)
+    parser.add_argument('--batch', type=int)
+    parser.add_argument('--imgsz', type=int)
+    parser.add_argument('--device')
+    parser.add_argument('--lr0', type=float)
+    parser.add_argument('--patience', type=int)
+    parser.add_argument('--seed', type=int)
+    parser.add_argument('--workers', type=int, default=0)
+    parser.add_argument('--project', default=str(ROOT / 'outputs/train'))
+    parser.add_argument('--export', default=str(ROOT / 'models/best.pt'))
+    args = parser.parse_args()
     try:
-        with open(config_path, 'r') as f:
-            cfg = yaml.safe_load(f)
-            model_path = cfg.get('model', {}).get('path', 'yolov8n.pt')
-            imgsz = cfg.get('model', {}).get('img_size', 640)
-    except Exception as e:
-        print(f"Failed to read config: {e}. Defaulting to yolov8n.pt")
-        model_path = 'yolov8n.pt'
-        imgsz = 640
+        cfg = load_config(args.config)
+        opts = {key: getattr(args, key) if getattr(args, key) is not None else cfg['training'][key]
+                for key in ('weights', 'epochs', 'batch', 'device', 'lr0', 'patience', 'seed')}
+        run = train_model(args.data, imgsz=cfg['model']['img_size'] if args.imgsz is None else args.imgsz, project=args.project,
+                          export=args.export, workers=args.workers, **opts)
+        print(f'Training completed. Run: {run}\nBest model: {Path(args.export).resolve()}')
+        return 0
+    except (ValueError, OSError, RuntimeError) as exc:
+        parser.exit(2, f'Training error: {exc}\n')
+    except KeyboardInterrupt:
+        parser.exit(130, 'Training interrupted; completed epoch checkpoints remain in the run directory.\n')
 
-    print(f"Initializing YOLO model from {model_path}...")
-    model = YOLO(model_path)
-
-    print(f"Starting training on dataset {data_yaml} for {epochs} epochs...")
-    results = model.train(
-        data=data_yaml,
-        epochs=epochs,
-        imgsz=imgsz,
-        batch=batch_size,
-        project='outputs',
-        name='train_run',
-        exist_ok=True # Overwrite if exists, or change to False to create train_run2, etc.
-    )
-    
-    print("Training complete. Results saved in outputs/train_run/")
-    return results
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description="Train Garbage Detection Model")
-    parser.add_argument('--config', type=str, default='config/config.yaml', help='Path to main config')
-    parser.add_argument('--data', type=str, required=True, help='Path to dataset YAML file (e.g., dataset/data.yaml)')
-    parser.add_argument('--epochs', type=int, default=50, help='Number of epochs')
-    parser.add_argument('--batch', type=int, default=16, help='Batch size')
-    
-    args = parser.parse_args()
-    train(args.config, args.data, args.epochs, args.batch)
+    raise SystemExit(main())

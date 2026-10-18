@@ -1,0 +1,23 @@
+# Paths are relative to this manifest. Group IDs must span sources when necessary.
+sources:
+  - name: taco
+    format: coco
+    images: ../datasets/raw/TACO/data
+    annotations: ../datasets/raw/TACO/data/annotations.json
+    mapping: taco_mapping.yaml
+    # Downloaded derivatives/rotated images may disagree with original annotations.
+    # Exclude them with a report rather than guessing box transformations.
+    dimension_mismatch: skip
+    invalid_box: skip_image  # Exclude/report images containing out-of-bounds boxes.
+    group_by_parent: true  # Keep each TACO batch directory in one split.
+    # Recommended: YAML {relative/image.jpg: capture-session-id, ...}.
+    # A groups file overrides group_by_parent. Audit scenes across batches too.
+    # groups: taco_groups.yaml
+# To merge a compatible YOLO dataset, add:
+#  - name: local
+#    format: yolo
+#    images: ../datasets/raw/local/images
+#    labels: ../datasets/raw/local/labels
+#    names: [plastic, paper, metal, glass, organic]
+#    mapping: class_mapping.yaml
+#    groups: local_groups.yaml

@@ -1,39 +1,21 @@
-# Garbage AI Configuration
-
+# Paths are relative to this file's directory.
 model:
-  path: "yolov8s.pt" # Upgraded from yolov8n for better accuracy; still real-time on RTX 3050
+  path: ../models/best.pt
   img_size: 640
-
+class_mapping: class_mapping.yaml
 inference:
-  confidence_threshold: 0.35  # Lowered from 0.60 — COCO detections on garbage score lower
-  device: "cuda"
-
-# Mapping from YOLO detected object classes to our 5 final categories
-# The keys inside each category correspond to the COCO classes that YOLO detects.
-# When using a custom-trained model, update these to match your dataset's class names.
-category_mapping:
-  Plastic:
-    - "bottle"
-    - "cup"
-    - "vase"           # COCO vase — often plastic containers
-  Paper:
-    - "book"
-  Metal:
-    - "scissors"
-    - "knife"
-    - "fork"
-    - "spoon"
-  Glass:
-    - "wine glass"
-  Organic:
-    - "apple"
-    - "banana"
-    - "orange"
-    - "sandwich"
-    - "pizza"
-    - "donut"
-    - "cake"
-    - "carrot"
-    - "broccoli"
-    - "hot dog"
-    - "potted plant"   # organic waste in garden/household context
+  confidence_threshold: 0.60
+  # Validated against this best.pt on 2026-10-18; recheck after retraining.
+  # Plastic recall improved; this trades some precision for sensitivity.
+  category_thresholds:
+    PLASTIC: 0.30
+  detection_floor: 0.05
+  device: auto
+training:
+  weights: yolov8n.pt
+  epochs: 100
+  batch: 8
+  patience: 20
+  lr0: 0.001
+  device: auto
+  seed: 42

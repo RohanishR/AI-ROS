@@ -23,7 +23,6 @@ class WasteClassifier:
             
             category_mapping = config.get('category_mapping', {})
             
-            # Flatten the mapping for O(1) lookups: {'plastic_bottle': 'Plastic', ...}
             for final_category, yolo_classes in category_mapping.items():
                 for cls in yolo_classes:
                     self.mapping[cls] = final_category
