@@ -43,15 +43,26 @@ The configuration file is located at `config/config.yaml`.
 
 You can run detection on various sources using `main.py`. Results (annotated images/videos) are saved to the `outputs/` directory.
 
-### Webcam Detection
+### Webcam / Mobile Camera Detection
+Default PC webcam (Index 0):
 ```bash
 python main.py --source webcam
 ```
-Press `q` to quit the webcam feed.
+
+Using a Mobile Camera (e.g., via Lenovo SmartConnect):
+Lenovo SmartConnect exposes your phone as an external camera index (e.g., 1 or 2).
+```bash
+# Check which indices are detected
+python main.py --list-cameras
+
+# Connect using the mobile camera index (replace 1 with your phone's index)
+python main.py --source 1
+```
+Press `q` to quit the live feed.
 
 ### Image Detection
 ```bash
-python main.py --source /path/to/test_image.jpg
+python main.py --source data/raw_data/test.jpeg
 ```
 
 ### Video Detection

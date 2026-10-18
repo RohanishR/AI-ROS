@@ -6,10 +6,11 @@ class GarbageDetector:
     Wrapper around YOLO for garbage detection.
     Independent of ROS2 and specific camera implementations.
     """
-    def __init__(self, model_path: str, device: str = "cuda"):
-        # Load the YOLO model (will download yolov8n.pt if not exists and is requested)
+    def __init__(self, model_path: str, device: str = "cuda", conf_threshold: float = 0.25):
+        # Load the YOLO model (will download yolov8s.pt if not exists and is requested)
         self.model = YOLO(model_path)
         self.device = device
+        self.conf_threshold = conf_threshold
         
         # Warmup
         try:
@@ -25,9 +26,9 @@ class GarbageDetector:
         """
         start_time = time.time()
         
-        # Run inference
+        # Run inference with confidence threshold applied at the model level
         # verbose=False to keep the console clean for FPS stats
-        results = self.model.predict(frame, device=self.device, verbose=False)
+        results = self.model.predict(frame, device=self.device, conf=self.conf_threshold, verbose=False)
         
         inference_time_ms = (time.time() - start_time) * 1000
         
@@ -51,3 +52,4 @@ class GarbageDetector:
                 })
                 
         return detections, inference_time_ms
+
