@@ -14,7 +14,9 @@ def main():
     parser.add_argument('--source', default='0', help='Camera index, webcam, image, or recorded video path (default: 0)')
     parser.add_argument('--sort', action='store_true', help='Use this YOLO detector with supervised Arduino sorting')
     parser.add_argument('--port', help='Arduino serial port, e.g. COM3 (sorting only)')
-    parser.add_argument('--execute', action='store_true', help='Enable real Arduino commands; requires --sort --port')
+    parser.add_argument('--execute', action='store_true', help='Enable real Arduino commands; requires --sort and (--port or --ros)')
+    parser.add_argument('--ros', action='store_true', help='Publish detections to ROS 2 topic /detected_waste instead of direct serial')
+    parser.add_argument('--topic', default='/detected_waste', help='ROS 2 topic name (default: /detected_waste)')
     parser.add_argument('--arm-conf', type=float, default=0.4, help='Extra confidence gate for arm commands; does not change YOLO display')
     parser.add_argument('--config', default=str(ROOT / 'config/config.yaml'))
     parser.add_argument('--weights', help='Existing local fine-tuned weights')
@@ -36,8 +38,8 @@ def main():
                 raise ValueError('Sorting requires a live camera index, e.g. --source 0')
             if args.show is False:
                 raise ValueError('Sorting requires the camera window for N/C confirmation')
-            if args.execute and not args.port:
-                raise ValueError('--execute requires --port COMx')
+            if args.execute and not (args.port or args.ros):
+                raise ValueError('--execute requires --port COMx or --ros')
             if not 0 < args.arm_conf <= 1:
                 raise ValueError('--arm-conf must be in (0, 1]')
         source_kind(args.source)
@@ -55,7 +57,11 @@ def main():
             from scripts.yolo_sort import main as sorting_main
             options = ['--source', args.source, '--conf', str(args.arm_conf)]
             if args.execute:
-                options += ['--execute', '--port', args.port]
+                options += ['--execute']
+                if args.port:
+                    options += ['--port', args.port]
+            if args.ros:
+                options += ['--ros', '--topic', args.topic]
             if args.show_unknown:
                 options += ['--show-unknown']
             sorting_main(options, detector=detector)

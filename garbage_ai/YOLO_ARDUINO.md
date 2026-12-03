@@ -1,5 +1,24 @@
 # YOLO to your working Arduino sketch — no ROS
 
+## Updated control: automatic 3-second pickup (2026-10-22)
+
+Sorting mode now starts a cycle automatically after a single supported category
+remains above the arm confidence threshold for 3 continuous seconds and passes
+the 10-frame stability check. C still triggers earlier once the existing
+1.5-second/10-frame stability check passes. Invalid, low-confidence, changed or
+multiple credible detections reset the countdown. No motion is queued while busy.
+Q/Esc exits before a pending send, but cannot stop an already-running Arduino cycle.
+
+After either trigger, the view must clear of proposals >=25% confidence for
+1 second AFTER completion before another object can trigger. Remove the old
+object fully; a failed pickup must not repeatedly restart the arm. This visual
+gate is not a physical presence sensor. Automatic starts still require keeping
+hands outside the workspace; wrong classifications can route to wrong bins.
+
+Run `python main.py --source 1 --sort --port COM3 --execute` with your existing
+Arduino sketch. Omit --execute/--port for a no-motion preview. No Arduino upload
+is needed. These controls supersede the older C-only instructions below.
+
 ## Recommended: use your existing main.py detector
 
 `python main.py` now defaults to camera 0, without serial control. To use exactly

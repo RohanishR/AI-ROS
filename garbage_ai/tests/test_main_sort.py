@@ -57,4 +57,5 @@ def test_c_only_flow_without_terminal_prompt(monkeypatch, capsys):
     monkeypatch.setattr(visualization, 'annotate', lambda frame, *a, **kw: frame)
     monkeypatch.setattr('builtins.input', lambda *a: (_ for _ in ()).throw(AssertionError('Unexpected prompt')))
     sorting.main([], detector=Detector())
-    assert capsys.readouterr().out.count('DRY RUN: would send plastic') == 2
+    # The same object cannot retrigger until the pickup view has cleared.
+    assert capsys.readouterr().out.count('DRY RUN: would send plastic') == 1

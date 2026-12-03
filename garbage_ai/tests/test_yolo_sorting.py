@@ -1,5 +1,32 @@
 import pytest
-from src.yolo_sorting import StableCategory, LegacyArm
+from src.yolo_sorting import StableCategory, LegacyArm, PickupTrigger
+
+
+def test_auto_waits_three_seconds_and_latches():
+    trigger = PickupTrigger()
+    assert not trigger.fire('METAL', 10, 12.99)
+    assert trigger.fire('METAL', 10, 13)
+    assert not trigger.fire('METAL', 10, 20, manual=True)
+    trigger.observe_clear([], 20)
+    trigger.observe_clear([], 21)
+    assert trigger.fire('PAPER', 21, 22, manual=True)
+
+
+def test_no_auto_on_invalid_or_changed_detection():
+    trigger = PickupTrigger()
+    assert not trigger.fire(None, None, 100)
+    assert not trigger.fire('PAPER', 99, 100)
+
+
+def test_visible_object_prevents_rearming():
+    trigger = PickupTrigger()
+    assert trigger.fire('METAL', 0, 3)
+    trigger.observe_clear([], 4)
+    trigger.observe_clear([{'confidence': 0.8}], 5)
+    trigger.observe_clear([], 6)
+    assert trigger.wait_clear
+    trigger.observe_clear([], 7)
+    assert not trigger.wait_clear
 
 
 def detection(category='METAL', confidence=0.9):
